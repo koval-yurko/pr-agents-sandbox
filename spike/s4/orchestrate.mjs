@@ -71,7 +71,8 @@ async function modeRun() {
 }
 
 async function modeServe() {
-  const srv = spawn("opencode", ["serve", "--hostname", "127.0.0.1", "--port", "4096"], { env: process.env });
+  const password = crypto.randomUUID();
+  const srv = spawn("opencode", ["serve", "--hostname", "127.0.0.1", "--port", "4096"], { env: { ...process.env, OPENCODE_PASSWORD: password } });
   let srvLog = "";
   srv.stdout.on("data", (d) => (srvLog += d)); srv.stderr.on("data", (d) => (srvLog += d));
   const tStart = Date.now();
@@ -81,17 +82,21 @@ async function modeServe() {
   out.serverStartMs = Date.now() - tStart;
   try {
     const { OpenCode } = await import("@opencode/client");
-    const client = OpenCode.make({ baseUrl: "http://127.0.0.1:4096" });
+    const auth = "Basic " + Buffer.from(`opencode:${password}`).toString("base64");
+    const client = OpenCode.make({ baseUrl: "http://127.0.0.1:4096", headers: { authorization: auth } });
     out.clientResources = Object.keys(client);
     out.sessionMethods = Object.keys(client.session ?? {});
     const one = async (name, prompt) => {
       const t0 = Date.now();
       const s = await client.session.create({ location: { directory: process.cwd() } });
       const r = await client.session.prompt({ sessionID: s.id, text: prompt });
-      let info = null;
-      try { info = await client.session.get({ sessionID: s.id }); } catch (e) { info = { error: String(e) }; }
-      const raw = JSON.stringify(r);
-      return { name, ms: Date.now() - t0, sessionKeys: Object.keys(s), promptResultKeys: r && typeof r === "object" ? Object.keys(r) : typeof r, promptResultSample: raw.slice(0, 1500), usage: { ...usagePaths(r), ...usagePaths(info) }, text: (raw.match(/"text":"((?:[^"\\]|\\.)*)"/g) ?? []).map((x) => JSON.parse(x.slice(7))).join("").slice(-1500) };
+      const tryCall = async (fn) => { try { return await fn(); } catch (e) { return { error: String(e).slice(0, 300) }; } };
+      const waited = await tryCall(() => client.session.wait({ sessionID: s.id }));
+      const info = await tryCall(() => client.session.get({ sessionID: s.id }));
+      const stats = await tryCall(() => client.session.stats({ sessionID: s.id }));
+      const messages = await tryCall(() => client.session.message({ sessionID: s.id }));
+      const raw = JSON.stringify({ r, waited, messages });
+      return { name, ms: Date.now() - t0, sessionKeys: Object.keys(s), promptResultKeys: r && typeof r === "object" ? Object.keys(r) : typeof r, promptResultSample: JSON.stringify(r).slice(0, 1200), waitedSample: JSON.stringify(waited).slice(0, 400), statsSample: JSON.stringify(stats).slice(0, 800), messagesSample: JSON.stringify(messages).slice(0, 600), usage: { ...usagePaths(r), ...usagePaths(info), ...usagePaths(stats) }, text: (raw.match(/"text":"((?:[^"\\]|\\.)*)"/g) ?? []).map((x) => JSON.parse(x.slice(7))).join("").slice(-1500) };
     };
     const t0 = Date.now();
     const finders = await Promise.all(Object.keys(LENSES).map((l) => one(`finder:${l}`, finderPrompt(l))));
