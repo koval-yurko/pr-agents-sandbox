@@ -1,0 +1,62 @@
+# Spike S5: start-up cost of the 4-job run model vs 3 jobs. Throwaway.
+# Steps mimic the real jobs without model calls; the measure is job timing from the API.
+name: Spike S5 timing
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        type: choice
+        options: [four-jobs, three-jobs]
+        default: four-jobs
+permissions: {}
+jobs:
+  route:
+    if: inputs.variant == 'four-jobs'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with: { app-id: "${{ vars.REVIEWER_APP_ID }}", private-key: "${{ secrets.REVIEWER_APP_KEY }}" }
+      - env: { GH_TOKEN: "${{ steps.app.outputs.token }}" }
+        run: gh api repos/${{ github.repository }}/collaborators/${{ github.actor }}/permission --jq .permission
+  prepare:
+    needs: route
+    if: always() && (needs.route.result == 'success' || needs.route.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with: { app-id: "${{ vars.REVIEWER_APP_ID }}", private-key: "${{ secrets.REVIEWER_APP_KEY }}" }
+      - env: { GH_TOKEN: "${{ steps.app.outputs.token }}" }
+        run: |
+          mkdir -p context
+          gh api repos/${{ github.repository }}/collaborators/${{ github.actor }}/permission --jq .permission
+          gh api repos/${{ github.repository }}/contents/README.md --jq .sha > context/readme.sha
+          gh api repos/${{ github.repository }}/commits/main --jq .sha > context/head.sha
+      - uses: actions/upload-artifact@v4
+        with: { name: context, path: context/ }
+  agent:
+    needs: prepare
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: context, path: context }
+      - run: npm install --global @opencode/cli && opencode --version
+      - run: mkdir -p result && echo '{"actions":[]}' > result/actions.json
+      - uses: actions/upload-artifact@v4
+        with: { name: result, path: result/ }
+  publish:
+    needs: agent
+    if: always() && needs.agent.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: result, path: result }
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with: { app-id: "${{ vars.REVIEWER_APP_ID }}", private-key: "${{ secrets.REVIEWER_APP_KEY }}" }
+      - env: { GH_TOKEN: "${{ steps.app.outputs.token }}" }
+        run: test -s result/actions.json && gh api rate_limit --jq .resources.core.remaining
