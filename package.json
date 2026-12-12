@@ -1,0 +1,1 @@
+{ "name": "pr-agents-sandbox", "private": true, "type": "module", "scripts": { "test": "node --test" } }
