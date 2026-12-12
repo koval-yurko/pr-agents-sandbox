@@ -94,9 +94,10 @@ async function modeServe() {
       const waited = await tryCall(() => client.session.wait({ sessionID: s.id }));
       const info = await tryCall(() => client.session.get({ sessionID: s.id }));
       const stats = await tryCall(() => client.session.stats({ sessionID: s.id }));
-      const messages = await tryCall(() => client.session.message({ sessionID: s.id }));
+      out.messageMethods = Object.keys(client.message ?? {});
+      const messages = await tryCall(() => client.message.list({ sessionID: s.id }));
       const raw = String(JSON.stringify({ r: r ?? null, waited: waited ?? null, messages: messages ?? null }));
-      return { name, ms: Date.now() - t0, sessionKeys: Object.keys(s), promptResultKeys: r && typeof r === "object" ? Object.keys(r) : typeof r, promptResultSample: String(JSON.stringify(r ?? null)).slice(0, 1200), waitedSample: String(JSON.stringify(waited ?? null)).slice(0, 400), statsSample: String(JSON.stringify(stats ?? null)).slice(0, 800), messagesSample: String(JSON.stringify(messages ?? null)).slice(0, 600), usage: { ...usagePaths(r), ...usagePaths(info), ...usagePaths(stats) }, text: (raw.match(/"text":"((?:[^"\\]|\\.)*)"/g) ?? []).map((x) => JSON.parse(x.slice(7))).join("").slice(-1500) };
+      return { name, ms: Date.now() - t0, sessionKeys: Object.keys(s), promptResultKeys: r && typeof r === "object" ? Object.keys(r) : typeof r, promptResultSample: String(JSON.stringify(r ?? null)).slice(0, 1200), waitedSample: String(JSON.stringify(waited ?? null)).slice(0, 400), statsSample: String(JSON.stringify(stats ?? null)).slice(0, 800), messagesSample: String(JSON.stringify(messages ?? null)).slice(0, 600), usage: { ...usagePaths(r), ...usagePaths(info), ...usagePaths(stats) }, text: (String(JSON.stringify((Array.isArray(messages) ? messages : messages?.data ?? messages?.items ?? []).filter((m) => (m.type ?? m.role ?? m.info?.role) !== "user"))).match(/"text":"((?:[^"\\]|\\.)*)"/g) ?? []).map((x) => JSON.parse(x.slice(7))).join("").slice(-1500) };
     };
     const t0 = Date.now();
     const finders = await Promise.all(Object.keys(LENSES).map((l) => one(`finder:${l}`, finderPrompt(l))));
