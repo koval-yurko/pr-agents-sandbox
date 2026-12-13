@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm install --global @opencode/cli
-      - run: npm install --no-save @langfuse/client @langfuse/otel @opentelemetry/sdk-node @opencode/client
+      - run: npm install --no-save @opentelemetry/api@~1.10.0 @opentelemetry/sdk-node @langfuse/client @langfuse/otel @opencode/client
       - name: Run experiment
         env:
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
