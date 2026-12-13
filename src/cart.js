@@ -1,6 +1,6 @@
 // Sample code for the PR agents spike.
 export function total(items) {
-  return items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  return items.reduce((acc, item) => acc + item.price * item.qty, 0);
 }
 
 export function discount(amount, percent) {
