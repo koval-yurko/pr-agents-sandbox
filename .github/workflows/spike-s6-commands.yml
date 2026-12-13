@@ -36,7 +36,7 @@ jobs:
             /pr-agents-approvals:approve|/pr-agents-approvals:rerun|/pr-agents-approvals:resolve) agent=Approvals; action=$word;;
             *) agent=""; action="";;
           esac
-          case "$word" in feedback) [ "$prefix" != /pr-agents-steward ] || true; agent=${prefix#/pr-agents-}; action="feedback: ${rest#* }";; esac
+          case "$prefix:$word" in /pr-agents-review:feedback|/pr-agents-steward:feedback|/pr-agents-approvals:feedback) agent=${prefix#/pr-agents-}; action="feedback: ${rest#feedback}";; esac
           if [ -z "$agent" ]; then
             msg="Unknown command \`$line\`. Commands: \`/pr-agents-review [always|once|stop]\`, \`/pr-agents-steward [stop|<instruction>]\`, \`/pr-agents-approvals approve|rerun|resolve\`, \`/pr-agents-<agent> feedback <text>\`."
           else
