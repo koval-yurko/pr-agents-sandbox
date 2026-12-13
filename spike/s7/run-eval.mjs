@@ -44,8 +44,9 @@ async function ask(dir, prompt) {
   await oc.session.prompt({ sessionID: s.id, text: prompt });
   await oc.session.wait({ sessionID: s.id });
   const msgs = (await oc.message.list({ sessionID: s.id })).data ?? [];
-  const last = msgs.filter((m) => m.type === "assistant").at(-1);
-  const text = (last?.content ?? []).filter((p) => p.type === "text").map((p) => p.text).join("");
+  // message.list is newest first; take the newest assistant message that has text.
+  const textOf = (m) => (m.content ?? []).filter((p) => p.type === "text").map((p) => p.text).join("");
+  const text = msgs.filter((m) => m.type === "assistant").map(textOf).find((t) => t.trim()) ?? "";
   const info = await oc.session.get({ sessionID: s.id });
   return { json: lastJson(text), text: text.slice(0, 400), cost: info?.cost ?? 0 };
 }
