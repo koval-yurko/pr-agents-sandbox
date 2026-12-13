@@ -5,7 +5,7 @@ import { spawn, execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { NodeSDK } from "@opentelemetry/sdk-node";
+import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
 import { LangfuseClient } from "@langfuse/client";
 import { OpenCode } from "@opencode/client";
@@ -16,8 +16,8 @@ const LENSES = ["logic errors, off-by-one and wrong arithmetic", "wrong operator
 const LINE_TOLERANCE = 3;
 const RUN = process.env.RUN_NAME ?? `local-${Date.now()}`;
 
-const otel = new NodeSDK({ spanProcessors: [new LangfuseSpanProcessor()] });
-otel.start();
+const otel = new NodeTracerProvider({ spanProcessors: [new LangfuseSpanProcessor()] });
+otel.register();
 const langfuse = new LangfuseClient();
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" });
 const fill = (tpl, vars) => tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k]);
