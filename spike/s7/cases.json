@@ -1,0 +1,8 @@
+[
+  { "id": "planted-case-1-last-items", "input": { "base": "537b5709720d71ea6ffbe06ce6fc97d071a67937", "head": "e4d705ad80db8f77dc66589f27b4e6d8e8676d11", "title": "feat: add lastItems helper" },
+    "expectedOutput": { "bugs": [ { "file": "src/cart.js", "line": 13, "description": "Off-by-one: slice(items.length - n - 1) returns n+1 items." } ] } },
+  { "id": "planted-case-2-free-cart", "input": { "base": "537b5709720d71ea6ffbe06ce6fc97d071a67937", "head": "0719120deadd2ed7f11671d30994ba5779d441c7", "title": "feat: add isFree check" },
+    "expectedOutput": { "bugs": [ { "file": "src/cart.js", "line": 14, "description": "Assignment sum = 0 instead of comparison; also throws on a const." } ] } },
+  { "id": "planted-case-3-clean-refactor", "input": { "base": "537b5709720d71ea6ffbe06ce6fc97d071a67937", "head": "1fdfa6227949bfda9e789b0829f638fa8d6d78d5", "title": "refactor: clearer names in total" },
+    "expectedOutput": { "bugs": [] } }
+]
