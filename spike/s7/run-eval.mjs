@@ -47,7 +47,7 @@ async function ask(dir, prompt) {
   const last = msgs.filter((m) => m.type === "assistant").at(-1);
   const text = (last?.content ?? []).filter((p) => p.type === "text").map((p) => p.text).join("");
   const info = await oc.session.get({ sessionID: s.id });
-  return { json: lastJson(text), cost: info?.cost ?? 0 };
+  return { json: lastJson(text), text: text.slice(0, 400), cost: info?.cost ?? 0 };
 }
 
 // 3. Task: run the mini Reviewer on one case.
@@ -62,7 +62,7 @@ const task = async (item) => {
   const verified = candidates.length ? await ask(dir, fill(verifierTpl, { diff: "pr.diff", candidates: JSON.stringify(candidates) })) : { json: { findings: [] }, cost: 0 };
   git("worktree", "remove", "--force", dir);
   const cost = finders.reduce((s, f) => s + f.cost, 0) + verified.cost;
-  return { findings: verified.json?.findings ?? [], candidates: candidates.length, cost };
+  return { findings: verified.json?.findings ?? [], candidates: candidates.length, cost, finderText: finders.map((f) => f.text) };
 };
 
 // 4. Evaluators: a finding matches an expected bug in the same file within LINE_TOLERANCE lines.
