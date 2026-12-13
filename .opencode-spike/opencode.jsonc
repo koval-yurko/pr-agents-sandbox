@@ -7,11 +7,32 @@
       "env": ["MODEL_API_KEY"],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://ocp.kovalchuk.win/v1", "apiKey": "{env:MODEL_API_KEY}" },
+      // Claude API list prices, USD per 1M tokens (cache write = 5-minute TTL, 1.25x input).
       "models": {
+        "claude-fable-5-2": {
+          "modelID": "claude-fable-5-2",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 1000000, "output": 128000 },
+          "cost": { "text": { "input": { "price": 8, "cache": { "read": 0.2, "write": 10 } }, "output": { "price": 40 } } }
+        },
+        "claude-opus-5-5": {
+          "modelID": "claude-opus-5-5",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 1000000, "output": 128000 },
+          "cost": { "text": { "input": { "price": 4, "cache": { "read": 0.2, "write": 5 } }, "output": { "price": 20 } } }
+        },
         "claude-sonnet-5-5": {
           "modelID": "claude-sonnet-5-5",
           "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 200000, "output": 16000 }
+          "limit": { "context": 1000000, "output": 128000 },
+          "cost": { "text": { "input": { "price": 2, "cache": { "read": 0.1, "write": 2.5 } }, "output": { "price": 10 } } }
+        },
+        // shortcut: Haiku 5.5 costs $0.50/$2.50 for prompts over 100K tokens; add a context tier if prompts get that large.
+        "claude-haiku-5-5": {
+          "modelID": "claude-haiku-5-5",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 1000000, "output": 128000 },
+          "cost": { "text": { "input": { "price": 0.1, "cache": { "read": 0.01, "write": 0.125 } }, "output": { "price": 0.5 } } }
         }
       }
     }
