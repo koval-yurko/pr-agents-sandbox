@@ -21,7 +21,10 @@ export async function endSession(store, id) {
   await store.delete(`session:${id}`);
 }
 
-/** Ends the sessions with these IDs, all at the same time. */
+/**
+ * Ends the sessions with these IDs, all at the same time.
+ * Rejects at the first failure. The other deletes continue.
+ */
 export function endSessions(store, ids) {
   return Promise.all(ids.map((id) => endSession(store, id)));
 }
