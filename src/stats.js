@@ -27,3 +27,8 @@ export function lowestCents(prices) {
 export function rangeCents(prices) {
   return highestCents(prices) - lowestCents(prices);
 }
+
+/** The sum of all prices in cents. */
+export function sumCents(prices) {
+  return prices.reduce((sum, price) => sum + price, 0);
+}
