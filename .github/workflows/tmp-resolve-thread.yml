@@ -1,4 +1,4 @@
-# Temporary test: can the Reviewer App resolve its own review thread?
+# Temporary test: which token can resolve a review thread of the Reviewer App?
 name: Tmp resolve thread
 on:
   pull_request: { types: [opened, synchronize] }
@@ -7,34 +7,53 @@ jobs:
   test:
     if: github.head_ref == 'tmp-resolve-thread'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        contents: ["", "read"]
+    permissions: { pull-requests: write }
     steps:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        id: app
+        id: reviewer
         with:
           client-id: ${{ vars.REVIEWER_APP_ID }}
           private-key: ${{ secrets.REVIEWER_APP_KEY }}
           permission-pull-requests: write
-          permission-issues: write
-          permission-checks: write
-          permission-contents: ${{ matrix.contents }}
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: steward_read
+        with:
+          client-id: ${{ vars.STEWARD_APP_ID }}
+          private-key: ${{ secrets.STEWARD_APP_KEY }}
+          permission-pull-requests: write
+          permission-contents: read
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: steward_write
+        with:
+          client-id: ${{ vars.STEWARD_APP_ID }}
+          private-key: ${{ secrets.STEWARD_APP_KEY }}
+          permission-pull-requests: write
+          permission-contents: write
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: steward_contents_only
+        with:
+          client-id: ${{ vars.STEWARD_APP_ID }}
+          private-key: ${{ secrets.STEWARD_APP_KEY }}
+          permission-contents: write
       - env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REVIEWER: ${{ steps.reviewer.outputs.token }}
+          STEWARD_READ: ${{ steps.steward_read.outputs.token }}
+          STEWARD_WRITE: ${{ steps.steward_write.outputs.token }}
+          STEWARD_CONTENTS_ONLY: ${{ steps.steward_contents_only.outputs.token }}
+          WORKFLOW: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          CONTENTS: ${{ matrix.contents }}
         run: |
           set -u
-          id=$(gh api "repos/$REPO/pulls/$PR/comments" -f body="Temporary test (contents: '${CONTENTS:-none}')" -f commit_id="$SHA" \
-            -f path=.github/workflows/tmp-resolve-thread.yml -F line=2 -f side=RIGHT --jq .node_id)
-          echo "comment: $id"
-          q='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:50){nodes{id isResolved viewerCanResolve comments(first:1){nodes{id}}}}}}}'
-          threads() { gh api graphql -f query="$q" -f o="${REPO%/*}" -f r="${REPO#*/}" -F n="$PR" --jq ".data.repository.pullRequest.reviewThreads.nodes[]|select(.comments.nodes[0].id==\"$id\")|$1"; }
-          echo "before: $(threads '"resolved=\(.isResolved) canResolve=\(.viewerCanResolve)"')"
-          t=$(threads .id)
-          gh api graphql -f query='mutation($t:ID!){resolveReviewThread(input:{threadId:$t}){thread{isResolved}}}' -f t="$t" || echo "RESOLVE FAILED"
-          echo "after: $(threads '"resolved=\(.isResolved)"')"
+          q='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:50){nodes{id isResolved comments(first:1){nodes{id}}}}}}}'
+          post() { GH_TOKEN=$REVIEWER gh api "repos/$REPO/pulls/$PR/comments" -f body="Temporary test: $1" -f commit_id="$SHA" -f path=.github/workflows/tmp-resolve-thread.yml -F line=2 -f side=RIGHT --jq .node_id; }
+          thread() { GH_TOKEN=$REVIEWER gh api graphql -f query="$q" -f o="${REPO%/*}" -f r="${REPO#*/}" -F n="$PR" --jq ".data.repository.pullRequest.reviewThreads.nodes[]|select(.comments.nodes[0].id==\"$1\")|$2"; }
+          for name in STEWARD_READ STEWARD_WRITE STEWARD_CONTENTS_ONLY WORKFLOW; do
+            id=$(post "$name"); t=$(thread "$id" .id)
+            GH_TOKEN=${!name} gh api graphql -f query='mutation($t:ID!){resolveReviewThread(input:{threadId:$t}){thread{isResolved}}}' -f t="$t" >/dev/null 2>&1 || true
+            echo "RESULT resolve $name: $(thread "$id" .isResolved)"
+          done
+          id=$(post "reviewer minimizes and edits")
+          echo "RESULT minimize REVIEWER: $(GH_TOKEN=$REVIEWER gh api graphql -f query='mutation($t:ID!){minimizeComment(input:{subjectId:$t,classifier:RESOLVED}){minimizedComment{isMinimized minimizedReason}}}' -f t="$id" 2>&1 | head -c 300)"
+          echo "RESULT edit REVIEWER: $(GH_TOKEN=$REVIEWER gh api graphql -f query='mutation($t:ID!){updatePullRequestReviewComment(input:{pullRequestReviewCommentId:$t,body:"Temporary test: edited"}){pullRequestReviewComment{body}}}' -f t="$id" 2>&1 | head -c 300)"
