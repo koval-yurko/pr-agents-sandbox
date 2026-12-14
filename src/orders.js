@@ -2,9 +2,11 @@
 const SHIPPING_CENTS = 499;
 const FREE_SHIPPING_FROM_CENTS = 5000;
 
-/** Price of all lines of an order, in cents. */
+/** Price of an order, in cents: the goods, the shipping and both together. */
 export function orderTotal(lines) {
-  return lines.reduce((sum, line) => sum + line.unitCents * line.qty, 0);
+  const goods = lines.reduce((sum, line) => sum + line.unitCents * line.qty, 0);
+  const shipping = shippingCents(goods);
+  return { goodsCents: goods, shippingCents: shipping, totalCents: goods + shipping };
 }
 
 /** Shipping for goods of this price, in cents. */
