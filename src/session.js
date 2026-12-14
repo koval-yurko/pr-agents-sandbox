@@ -20,3 +20,8 @@ export async function getSession(store, id) {
 export async function endSession(store, id) {
   await store.delete(`session:${id}`);
 }
+
+/** Ends the sessions with these IDs, all at the same time. */
+export function endSessions(store, ids) {
+  return Promise.all(ids.map((id) => endSession(store, id)));
+}
