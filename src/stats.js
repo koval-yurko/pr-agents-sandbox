@@ -6,7 +6,7 @@ export function averageCents(prices) {
   return Math.round(sum / prices.length);
 }
 
-/** The highest price in cents. 0 for an empty list. */
+/** The highest price of the list in cents. 0 for an empty list. */
 export function highestCents(prices) {
   return prices.reduce((highest, price) => Math.max(highest, price), 0);
 }
