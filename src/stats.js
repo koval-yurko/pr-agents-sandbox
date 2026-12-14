@@ -2,7 +2,7 @@
 export function averageCents(prices) {
   if (prices.length === 0) return 0;
   let sum = 0;
-  for (let i = 0; i < prices.length; i++) sum += prices[i];
+  for (let i = 1; i < prices.length; i++) sum += prices[i];
   return Math.round(sum / prices.length);
 }
 
