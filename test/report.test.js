@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { largeOrders, ordersBetween, reportText, saveReport, sendReport } from "../src/report.js";
+import { largeOrders, loadOrders, ordersBetween, reportText, saveReport, sendReport } from "../src/report.js";
 
 const order = (id, date) => ({ id, date, lines: [{ unitCents: 1500, qty: 2 }] });
 
@@ -12,6 +12,14 @@ async function tempDir(t) {
   t.after(() => rm(dir, { recursive: true }));
   return dir;
 }
+
+test("loadOrders gets the orders of a month and reports a failure", async (t) => {
+  const answers = [Response.json([order(1, "2026-11-01")]), new Response(null, { status: 503 })];
+  const fetch = t.mock.method(globalThis, "fetch", async () => answers.shift());
+  assert.deepEqual(await loadOrders("https://orders.example", "2026-11"), [order(1, "2026-11-01")]);
+  assert.equal(fetch.mock.calls[0].arguments[0], "https://orders.example/orders?month=2026-11");
+  await assert.rejects(loadOrders("https://orders.example", "2026-11"), /503/);
+});
 
 test("ordersBetween includes the first and the last day", () => {
   const orders = ["2026-10-31", "2026-11-01", "2026-11-30", "2026-12-01"].map((date) => order(date, date));

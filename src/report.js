@@ -5,6 +5,13 @@ import { orderTotal } from "./orders.js";
 
 const LARGE_ORDER_CENTS = 100_000;
 
+/** Loads the orders of a month like "2026-11" from the orders service. */
+export async function loadOrders(serviceUrl, month) {
+  const response = await fetch(`${serviceUrl}/orders?month=${encodeURIComponent(month)}`);
+  if (!response.ok) throw new Error(`The orders service answered ${response.status}`);
+  return response.json();
+}
+
 /** Orders from the day `from` to the day `to`. Both days are included. */
 export function ordersBetween(orders, from, to) {
   return orders.filter((order) => order.date >= from && order.date <= to);
