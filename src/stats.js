@@ -18,7 +18,7 @@ export function medianCents(prices) {
   return sorted[Math.floor((sorted.length - 1) / 2)];
 }
 
-/** The lowest price in cents. 0 for an empty list. */
+/** The lowest price of the list in cents. 0 for an empty list. */
 export function lowestCents(prices) {
   return prices.length === 0 ? 0 : Math.min(...prices);
 }
