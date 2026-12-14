@@ -20,3 +20,16 @@ export async function getSession(store, id) {
 export async function endSession(store, id) {
   await store.delete(`session:${id}`);
 }
+
+const signInsKey = (day) => `sign-ins:${day}`;
+
+/** Number of sign-ins on a day like "2026-11-30". */
+export async function signInsOn(store, day) {
+  return (await store.get(signInsKey(day))) ?? 0;
+}
+
+/** Counts 1 sign-in for the statistics. The sign-in route calls it after createSession. */
+export async function countSignIn(store, day) {
+  const count = await signInsOn(store, day);
+  await store.set(signInsKey(day), count + 1);
+}

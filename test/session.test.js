@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createSession, endSession, getSession } from "../src/session.js";
+import { countSignIn, createSession, endSession, getSession, signInsOn } from "../src/session.js";
 
 function memoryStore() {
   const values = new Map();
@@ -29,4 +29,13 @@ test("a session has a lifetime of 30 minutes", async (t) => {
   const set = t.mock.method(store, "set");
   await createSession(store, "user-1");
   assert.deepEqual(set.mock.calls[0].arguments[2], { ttlMs: 1_800_000 });
+});
+
+test("sign-ins are counted for each day", async () => {
+  const store = memoryStore();
+  await countSignIn(store, "2026-11-29");
+  await countSignIn(store, "2026-11-30");
+  await countSignIn(store, "2026-11-30");
+  assert.equal(await signInsOn(store, "2026-11-30"), 2);
+  assert.equal(await signInsOn(store, "2026-12-01"), 0);
 });
