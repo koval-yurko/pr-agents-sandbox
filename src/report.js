@@ -1,5 +1,5 @@
 // Monthly reports about orders.
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { orderTotal } from "./orders.js";
 
@@ -24,6 +24,21 @@ export function reportText(month, orders) {
 export async function saveReport(dir, month, text) {
   if (!/^\d{4}-\d{2}$/.test(month)) throw new RangeError("month must be like 2026-11");
   await writeFile(join(dir, `${month}.txt`), text);
+}
+
+/**
+ * Answers GET /reports?file=2026-11.txt with the text of a saved report.
+ * `params` is the query of the request. The router lets only signed-in users in.
+ */
+export async function reportResponse(dir, params) {
+  const file = params.get("file");
+  if (!file) return new Response("The parameter file is missing", { status: 400 });
+  try {
+    return new Response(await readFile(join(dir, file), "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return new Response("There is no such report", { status: 404 });
+  }
 }
 
 /** Sends the report to the webhook of the team. */

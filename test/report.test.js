@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { largeOrders, ordersBetween, reportText, saveReport, sendReport } from "../src/report.js";
+import { largeOrders, ordersBetween, reportResponse, reportText, saveReport, sendReport } from "../src/report.js";
 
 const order = (id, date) => ({ id, date, lines: [{ unitCents: 1500, qty: 2 }] });
 
@@ -31,6 +31,16 @@ test("saveReport writes 1 file for each month", async (t) => {
   await saveReport(dir, "2026-11", "text");
   assert.equal(await readFile(join(dir, "2026-11.txt"), "utf8"), "text");
   await assert.rejects(saveReport(dir, "November", "text"), RangeError);
+});
+
+test("reportResponse returns a saved report", async (t) => {
+  const dir = await tempDir(t);
+  await saveReport(dir, "2026-11", "text");
+  const response = await reportResponse(dir, new URLSearchParams("file=2026-11.txt"));
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "text");
+  assert.equal((await reportResponse(dir, new URLSearchParams("file=2026-12.txt"))).status, 404);
+  assert.equal((await reportResponse(dir, new URLSearchParams())).status, 400);
 });
 
 test("sendReport posts the text and reports a failure", async (t) => {
