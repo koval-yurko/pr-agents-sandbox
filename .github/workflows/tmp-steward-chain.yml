@@ -1,0 +1,34 @@
+name: tmp steward chain
+on:
+  repository_dispatch: { types: [tmp-steward] }
+  workflow_run: { workflows: ["CI"], types: [completed] }
+permissions: {}
+jobs:
+  chain:
+    if: github.event_name == 'repository_dispatch' || github.event.workflow_run.head_branch == 'tmp-steward-chain'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.STEWARD_APP_ID }}
+          private-key: ${{ secrets.STEWARD_APP_KEY }}
+          permission-contents: write
+      - name: Send the next dispatch
+        if: github.event_name == 'repository_dispatch'
+        env: { GH_TOKEN: "${{ steps.app.outputs.token }}", STEP: "${{ github.event.client_payload.step }}", REPO: "${{ github.repository }}", WHO: "${{ github.event.sender.login }}" }
+        run: |
+          echo "RESULT dispatch step=$STEP sender=$WHO"
+          if [ "$STEP" = 1 ]; then gh api "repos/$REPO/dispatches" -f event_type=tmp-steward -F 'client_payload[step]=2'; fi
+      - name: Push the next number
+        if: github.event_name == 'workflow_run'
+        env: { GH_TOKEN: "${{ steps.app.outputs.token }}", REPO: "${{ github.repository }}" }
+        run: |
+          f="repos/$REPO/contents/count.txt"
+          gh api "$f?ref=tmp-steward-chain" > f.json
+          n=$(jq -r .content f.json | base64 -d | tr -dc 0-9)
+          echo "RESULT chain count=$n"
+          if [ "$n" -lt 6 ]; then
+            gh api -X PUT "$f" -f message="chain $((n+1))" -f branch=tmp-steward-chain -f sha="$(jq -r .sha f.json)" -f content="$(printf %s $((n+1)) | base64)" --jq .commit.sha
+          fi
