@@ -11,3 +11,9 @@ export function orderTotal(lines) {
 export function shippingCents(goodsCents) {
   return goodsCents >= FREE_SHIPPING_FROM_CENTS ? 0 : SHIPPING_CENTS;
 }
+
+/** Price after a coupon, in cents. `percent` is from 0 to 100. */
+export function applyCoupon(goodsCents, percent) {
+  if (!(percent >= 0 && percent <= 100)) throw new RangeError("percent must be 0..100");
+  return goodsCents - (goodsCents * percent) / 100;
+}
