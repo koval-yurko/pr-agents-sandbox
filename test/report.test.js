@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { largeOrders, ordersBetween, reportText, saveReport, sendReport } from "../src/report.js";
+import { daysBetween, largeOrders, ordersBetween, reportText, saveReport, sendReport } from "../src/report.js";
 
 const order = (id, date) => ({ id, date, lines: [{ unitCents: 1500, qty: 2 }] });
 
@@ -16,6 +16,13 @@ async function tempDir(t) {
 test("ordersBetween includes the first and the last day", () => {
   const orders = ["2026-10-31", "2026-11-01", "2026-11-30", "2026-12-01"].map((date) => order(date, date));
   assert.deepEqual(ordersBetween(orders, "2026-11-01", "2026-11-30").map((o) => o.id), ["2026-11-01", "2026-11-30"]);
+});
+
+test("daysBetween includes the first and the last day", () => {
+  assert.deepEqual(daysBetween("2028-02-28", "2028-03-01"), ["2028-02-28", "2028-02-29", "2028-03-01"]);
+  assert.deepEqual(daysBetween("2026-11-30", "2026-11-30"), ["2026-11-30"]);
+  assert.equal(daysBetween("2026-11-01", "2026-11-30").length, 30);
+  assert.deepEqual(daysBetween("2026-12-01", "2026-11-30"), []);
 });
 
 test("largeOrders leaves out small orders", () => {

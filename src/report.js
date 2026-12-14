@@ -4,10 +4,21 @@ import { join } from "node:path";
 import { orderTotal } from "./orders.js";
 
 const LARGE_ORDER_CENTS = 100_000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Orders from the day `from` to the day `to`. Both days are included. */
 export function ordersBetween(orders, from, to) {
   return orders.filter((order) => order.date >= from && order.date <= to);
+}
+
+/** All days from `from` to `to`, for a table with 1 row for each day. Both days are included. */
+export function daysBetween(from, to) {
+  const last = Date.parse(to);
+  const days = [];
+  for (let time = Date.parse(from); time <= last; time += DAY_MS) {
+    days.push(new Date(time).toISOString().slice(0, 10));
+  }
+  return days;
 }
 
 /** Orders with a price of at least `minCents`. */
