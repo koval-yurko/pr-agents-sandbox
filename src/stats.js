@@ -22,3 +22,8 @@ export function medianCents(prices) {
 export function lowestCents(prices) {
   return prices.length === 0 ? 0 : Math.min(...prices);
 }
+
+/** The difference between the highest and the lowest price in cents. 0 for an empty list. */
+export function rangeCents(prices) {
+  return highestCents(prices) - lowestCents(prices);
+}
