@@ -33,6 +33,7 @@ export async function saveReport(dir, month, text) {
 export async function reportResponse(dir, params) {
   const file = params.get("file");
   if (!file) return new Response("The parameter file is missing", { status: 400 });
+  if (file.startsWith("../")) return new Response("The parameter file is not valid", { status: 400 });
   try {
     return new Response(await readFile(join(dir, file), "utf8"));
   } catch (error) {
