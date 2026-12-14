@@ -21,7 +21,7 @@ jobs:
         && github.event.comment.user.type != 'Bot' && startsWith(github.event.comment.body, '@pr-agents')))
       && (!github.event.pull_request || (github.event.pull_request.head.repo.full_name == github.repository
         && github.event.pull_request.user.type != 'Bot'))
-    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@kanban/reviewer-mvp-fb1722
+    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@master
     with:
       agent: reviewer
       app_id: ${{ vars.REVIEWER_APP_ID }}
