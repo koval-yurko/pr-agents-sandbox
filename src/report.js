@@ -11,7 +11,10 @@ export function ordersBetween(orders, from, to) {
   return orders.filter((order) => order.date >= from && order.date <= to);
 }
 
-/** All days from `from` to `to`, for a table with 1 row for each day. Both days are included. */
+/**
+ * All days from `from` to `to`, for a table with 1 row for each day. Both days are included.
+ * Both values must be real dates.
+ */
 export function daysBetween(from, to) {
   const last = Date.parse(to);
   const days = [];
