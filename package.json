@@ -1,1 +1,1 @@
-{ "name": "pr-agents-sandbox", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{ "name": "pr-agents-sandbox", "private": true, "type": "module", "scripts": { "test": "node --test", "lint": "find src test spike -name '*.js' -o -name '*.mjs' | xargs -n1 node --check" } }
