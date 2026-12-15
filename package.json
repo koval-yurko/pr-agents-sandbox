@@ -1,1 +1,1 @@
-{ "name": "pr-agents-sandbox", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{"name":"pr-agents-sandbox","private":true,"type":"module","scripts":{"test":"node --test"},"dependencies":{"is-number":"6.0.0"}}
