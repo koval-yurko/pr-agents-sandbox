@@ -10,5 +10,5 @@ export function discount(amount, percent) {
 
 // Returns the last n items of the list.
 export function lastItems(items, n) {
-  return n <= 0 ? [] : items.slice(-n);
+  return items.slice(items.length - n - 1);
 }
