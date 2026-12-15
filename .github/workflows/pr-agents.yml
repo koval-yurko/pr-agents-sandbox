@@ -50,7 +50,7 @@ jobs:
         && github.event.pull_request.user.type != 'Bot'))
       && ((github.event.action != 'labeled' && github.event.action != 'unlabeled')
         || (github.event.label.name == 'pr-agents-steward-watching' && github.event.sender.type != 'Bot'))
-    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@master
+    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@kanban/steward-shared-limit
     with:
       agent: steward
       app_id: ${{ vars.STEWARD_APP_ID }}
