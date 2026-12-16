@@ -74,14 +74,14 @@ jobs:
       && github.event_name != 'pull_request_review_comment'
       && github.event_name != 'push' && github.event_name != 'repository_dispatch'
       && github.event.action != 'labeled' && github.event.action != 'unlabeled'
-    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@master
+    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@fix/approvals-missing-key
     with:
       agent: approvals
       app_id: ${{ vars.APPROVALS_APP_ID }}
       own_app_ids: ${{ vars.REVIEWER_APP_ID }},${{ vars.STEWARD_APP_ID }},${{ vars.APPROVALS_APP_ID }}
       config: ${{ vars.PR_AGENTS_CONFIG }}
     secrets:
-      app_key: ${{ secrets.APPROVALS_APP_KEY }}
+      app_key: ${{ secrets.NO_SUCH_SECRET }}
       model_api_key: ${{ secrets.MODEL_API_KEY }}
       supabase_url: ${{ secrets.SUPABASE_URL }}
       supabase_service_key: ${{ secrets.SUPABASE_SERVICE_KEY }}
