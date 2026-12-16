@@ -74,7 +74,7 @@ jobs:
       && github.event_name != 'pull_request_review_comment'
       && github.event_name != 'push' && github.event_name != 'repository_dispatch'
       && github.event.action != 'labeled' && github.event.action != 'unlabeled'
-    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@fix/approvals-bot-edit-race
+    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@master
     with:
       agent: approvals
       app_id: ${{ vars.APPROVALS_APP_ID }}
