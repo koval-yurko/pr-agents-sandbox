@@ -6,6 +6,7 @@ rules:
     verdict: { bot: comments, seats: 1 }
     override:
       - { if: "reviewer/code_review = fail", verdict: { bot: blocks } }
+    reuse: "reviewer/diff <= same_intent"
   - purpose: "A person checks the code that the Steward wrote."
     paths: ["**"]
     if: "ANY pr/authors = bot:steward"
