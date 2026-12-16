@@ -1,0 +1,18 @@
+version: 1
+mode: observe # remove it, or write enforce, after the rollout step "observe"
+rules:
+  - purpose: "A person reviews each change that is not only from Dependabot."
+    paths: ["**"]
+    if: "ANY pr/authors != bot:dependabot"
+    verdict: { bot: comments, seats: 1 }
+    override:
+      - { if: "reviewer/code_review = fail", verdict: { bot: blocks } }
+    reuse: "reviewer/diff <= same_intent"
+  - purpose: "A person checks the code that the Steward wrote."
+    paths: ["**"]
+    if: "ANY pr/authors = bot:steward"
+    verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/opened_by"] }] }
+  - purpose: "Dependabot updates of the lockfile merge alone."
+    paths: ["package.json", "package-lock.json"]
+    if: "ALL pr/authors = bot:dependabot"
+    verdict: { bot: comments, seats: 0 }
