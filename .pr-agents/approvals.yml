@@ -16,3 +16,7 @@ rules:
     paths: ["package.json", "package-lock.json"]
     if: "ALL pr/authors = bot:dependabot"
     verdict: { bot: comments, seats: 0 }
+  - purpose: "A broken rule for the validation test."
+    paths: ["src/**"]
+    colour: red
+    verdict: { bot: comments, seats: 99 }
