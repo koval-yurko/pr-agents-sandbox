@@ -1,18 +1,14 @@
 version: 1
 rules:
   - purpose: "A person reviews each change that is not only from Dependabot."
-    paths: ["**", "!docs/**"] # live test: docs/ is left uncovered on purpose
+    paths: ["**"]
     if: "ANY pr/authors != bot:dependabot"
     verdict: { bot: comments, seats: 1 }
     override:
       - { if: "reviewer/code_review = fail", verdict: { bot: blocks } }
     reuse: "reviewer/diff <= same_intent"
-  - purpose: "Two people review src/strict."
-    paths: ["src/strict/**"] # live test: seats 2, no reuse
-    if: "ANY pr/authors != bot:dependabot"
-    verdict: { bot: comments, seats: 2 }
   - purpose: "A person checks the code that the Steward wrote."
-    paths: ["**", "!docs/**"]
+    paths: ["**"]
     if: "ANY pr/authors = bot:steward"
     verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/opened_by"] }] }
   - purpose: "Dependabot updates of the lockfile merge alone."
