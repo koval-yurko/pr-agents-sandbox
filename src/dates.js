@@ -2,3 +2,5 @@
 export function monthOf(date) {
   return date.slice(0, 7);
 }
+
+// Approvals live test: opt-out marker.
