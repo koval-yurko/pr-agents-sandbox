@@ -9,6 +9,6 @@
     "is-number": "6.0.0",
     "kind-of": "5.1.0",
     "isobject": "3.0.1",
-    "escape-string-regexp": "4.0.0"
+    "escape-string-regexp": "5.0.0"
   }
 }
