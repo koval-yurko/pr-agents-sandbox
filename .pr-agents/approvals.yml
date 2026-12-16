@@ -14,4 +14,4 @@ rules:
   - purpose: "Dependabot updates of the lockfile merge alone."
     paths: ["package.json", "package-lock.json"]
     if: "ALL pr/authors = bot:dependabot"
-    verdict: { bot: comments, seats: 0 }
+    verdict: { bot: comments, seats: 1 }
