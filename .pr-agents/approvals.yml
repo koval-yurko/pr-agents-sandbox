@@ -7,12 +7,12 @@ rules:
     override:
       - { if: "reviewer/code_review = fail", verdict: { bot: blocks } }
     reuse: "reviewer/diff <= same_intent"
-  - purpose: "A person reviews src/strict again after each change."
-    paths: ["src/strict/**"] # live test: a rule without reuse
+  - purpose: "Two people review src/strict."
+    paths: ["src/strict/**"] # live test: seats 2, no reuse
     if: "ANY pr/authors != bot:dependabot"
-    verdict: { bot: comments, seats: 1 }
+    verdict: { bot: comments, seats: 2 }
   - purpose: "A person checks the code that the Steward wrote."
-    paths: ["**"]
+    paths: ["**", "!docs/**"]
     if: "ANY pr/authors = bot:steward"
     verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/opened_by"] }] }
   - purpose: "Dependabot updates of the lockfile merge alone."
