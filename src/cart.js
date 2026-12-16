@@ -9,5 +9,5 @@ export function discount(amount, percent) {
 }
 
 export function itemCount(items) {
-  return items.reduce((n, i) => n + i.price, 0);
+  return items.reduce((n, i) => n + i.qty, 0);
 }
