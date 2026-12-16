@@ -2,3 +2,5 @@
 export function orderLabel(id, count) {
   return `#${id}, ${count} ${count === 1 ? "item" : "items"}`;
 }
+
+// Approvals live test: observe mode.
