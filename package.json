@@ -8,9 +8,11 @@
   "dependencies": {
     "escape-html": "^1.0.1",
     "escape-string-regexp": "4.0.0",
+    "inherits": "^2.0.3",
     "is-number": "6.0.0",
     "isobject": "3.0.1",
     "kind-of": "5.1.0",
-    "ms": "^2.1.3"
+    "ms": "^2.1.3",
+    "safe-buffer": "^5.1.2"
   }
 }
