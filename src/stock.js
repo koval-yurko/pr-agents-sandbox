@@ -15,5 +15,5 @@ export function lastN(items, n) {
 
 /** The value of the stock, in cents. */
 export function stockValue(items) {
-  return items.reduce((s, i) => s + Math.round(i.price * 100) * i.stock, 0) / 100;
+  return items.reduce((s, i) => s + i.unitCents * i.stock, 0);
 }
