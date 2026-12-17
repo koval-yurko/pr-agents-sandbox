@@ -10,7 +10,7 @@ export function averagePrice(items) {
 
 /** The last n items, newest last. */
 export function lastN(items, n) {
-  return items.slice(items.length - n - 1);
+  return n <= 0 ? [] : items.slice(-n);
 }
 
 /** The value of the stock, in cents. */
