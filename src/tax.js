@@ -3,3 +3,5 @@
 export function tax(amount, rate) {
   return Math.round(amount * rate / 100);
 }
+
+// The rate is in percent.
