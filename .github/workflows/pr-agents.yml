@@ -31,7 +31,7 @@ jobs:
       && (github.event_name != 'repository_dispatch'
         || github.event.action == 'pr-agents-judge' || github.event.action == 'pr-agents-retry')
       && github.event.action != 'labeled' && github.event.action != 'unlabeled'
-    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@feat/reviewer-complete-phase-3
+    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@master
     with:
       agent: reviewer
       app_id: ${{ vars.REVIEWER_APP_ID }}
