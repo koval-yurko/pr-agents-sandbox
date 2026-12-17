@@ -3,9 +3,9 @@ export function toReorder(items, min) {
   return items.filter((i) => i.stock <= min);
 }
 
-/** The average price of the items. */
+/** The average price of the items, in cents. */
 export function averagePrice(items) {
-  return items.reduce((s, i) => s + i.price, 0) / items.length;
+  return Math.round(items.reduce((s, i) => s + i.unitCents, 0) / items.length);
 }
 
 /** The last n items, newest last. */
