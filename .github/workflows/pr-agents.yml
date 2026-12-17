@@ -26,7 +26,7 @@ jobs:
         && github.event.pull_request.user.type != 'Bot'))
       && github.event_name != 'push' && github.event_name != 'repository_dispatch'
       && github.event.action != 'labeled' && github.event.action != 'unlabeled'
-    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@master
+    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@feat/reviewer-complete-phase-2
     with:
       agent: reviewer
       app_id: ${{ vars.REVIEWER_APP_ID }}
