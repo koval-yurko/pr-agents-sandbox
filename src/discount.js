@@ -1,5 +1,5 @@
-// Returns the price after a percent discount (0 to 100), rounded to whole cents.
-export function discounted(price, percent) {
-  const p = Math.min(Math.max(percent, 0), 100);
-  return Math.round(price - (price * p) / 100);
+// Apply a percent discount to a price in cents.
+export function discount(cents, percent) {
+  if (percent > 100) throw new Error("percent above 100");
+  return cents - cents * percent / 10;
 }
