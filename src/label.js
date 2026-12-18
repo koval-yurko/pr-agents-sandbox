@@ -2,3 +2,8 @@
 export function orderLabel(id, count) {
   return `#${id}, ${count} ${count === 1 ? "item" : "items"}`;
 }
+
+/** The label of a discount, for example "-15%". */
+export function discountLabel(percent) {
+  return `-${percent}%`;
+}
