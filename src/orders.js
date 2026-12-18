@@ -7,7 +7,7 @@ export function orderTotal(lines) {
   return lines.reduce((sum, line) => sum + line.unitCents * line.qty, 0);
 }
 
-/** Shipping for goods of this price, in cents. */
+/** Shipping for goods of this price, in cents. Goods above the limit ship free. */
 export function shippingCents(goodsCents) {
-  return goodsCents >= FREE_SHIPPING_FROM_CENTS ? 0 : SHIPPING_CENTS;
+  return goodsCents > FREE_SHIPPING_FROM_CENTS ? 0 : SHIPPING_CENTS;
 }
