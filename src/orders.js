@@ -11,3 +11,8 @@ export function orderTotal(lines) {
 export function shippingCents(goodsCents) {
   return goodsCents >= FREE_SHIPPING_FROM_CENTS ? 0 : SHIPPING_CENTS;
 }
+
+/** Tax for goods of this price, in cents (20 percent, rounded). */
+export function taxCents(goodsCents) {
+  return Math.round(goodsCents * 0.2);
+}
