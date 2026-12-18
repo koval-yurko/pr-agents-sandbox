@@ -60,7 +60,7 @@ jobs:
       && (github.event_name != 'repository_dispatch' || github.event.action == 'pr-agents-steward')
       && ((github.event.action != 'labeled' && github.event.action != 'unlabeled')
         || (github.event.label.name == 'pr-agents-steward-watching' && github.event.sender.type != 'Bot'))
-    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@kanban/steward-complete-phase-4
+    uses: koval-yurko/pr-agents/.github/workflows/run-agent.yml@master
     with:
       agent: steward
       app_id: ${{ vars.STEWARD_APP_ID }}
