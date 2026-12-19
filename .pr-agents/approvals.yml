@@ -5,10 +5,8 @@ rules:
     if: "ANY pr/authors != bot:dependabot"
     verdict: { bot: comments, seats: 1 }
     override:
-      - { if: "repo/docs_only = yes", verdict: { bot: comments, seats: 0 } }
       - { if: "reviewer/code_review = fail", verdict: { bot: blocks } }
     reuse: "reviewer/diff <= same_intent"
-    advisory: ["repo/tiny_budget"]
   - purpose: "A person checks the code that the Steward wrote."
     paths: ["**"]
     if: "ANY pr/authors = bot:steward"
@@ -21,8 +19,3 @@ rules:
     paths: ["web/inherit/**"]
     nested: inherit
     verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
-  - purpose: "Classifier test: a change in docs/ or src/ needs a person who did not write it, unless it is only documentation."
-    paths: ["docs/**", "src/**"]
-    verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
-    override:
-      - { if: "repo/docs_only = yes", verdict: { bot: comments, seats: 0 } }
