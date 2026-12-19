@@ -1,0 +1,11 @@
+version: 1
+description: The docs_only question with a tiny budget, to prove a budget stop.
+model: haiku
+prompt: |
+  Answer yes only if every changed file is documentation (for example Markdown files under docs/ or README files).
+  Answer no if any code, configuration, workflow or test file changes.
+budget: { cost: 0.0001 }
+outputs:
+  docs_only:
+    type: criteria
+    values: [yes, no]
