@@ -1,0 +1,11 @@
+version: 1
+locals:
+  light: { verdict: { bot: comments, seats: 0 } }
+  not_author: [humans, "!pr/authors"]
+rules:
+  - purpose: "Web files need no seat."
+    paths: ["**", "!strict/**"]
+    use: ["@light"]
+  - purpose: "Strict web files need a person who did not write them."
+    paths: ["strict/**"]
+    verdict: { bot: comments, seats: [{ count: 1, from: "@not_author" }] }
