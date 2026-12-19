@@ -1,0 +1,48 @@
+# Throwaway: checks GitHub facts for the design "Approvals complete". Delete after the test.
+name: fact-check
+on:
+  pull_request:
+    paths: [".github/workflows/fact-check.yml"]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.APPROVALS_APP_ID }}
+          private-key: ${{ secrets.APPROVALS_APP_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+          permission-issues: write
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: write
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.APPROVALS_APP_ID }}
+          private-key: ${{ secrets.APPROVALS_APP_KEY }}
+          permission-contents: write
+      - name: facts
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          WRITE_TOKEN: ${{ steps.write.outputs.token }}
+          WRITE_OUTCOME: ${{ steps.write.outcome }}
+          R: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          try() { local name="$1"; shift; if out=$("$@" 2>&1); then echo "PASS $name: $out"; else echo "FAIL $name: $out"; fi; }
+          echo "contents write token step: $WRITE_OUTCOME"
+          try "1 read public pr-agents file" gh api repos/koval-yurko/pr-agents/contents/account/../README.md --jq .name
+          try "1 read public pr-agents file (plain path)" gh api repos/koval-yurko/pr-agents/contents/README.md --jq .name
+          try "5 add label" gh api -X POST repos/$R/issues/$PR/labels -f "labels[]=question" --jq '.[].name'
+          try "5 remove label" gh api -X DELETE repos/$R/issues/$PR/labels/question --jq 'length'
+          try "5 request reviewer (author, expect 422 not 403)" gh api -X POST repos/$R/pulls/$PR/requested_reviewers -f "reviewers[]=koval-yurko" --jq '.number'
+          body='{"event":"COMMENT","commit_id":"'$HEAD'","body":"fact check: 2 threads","comments":[{"path":".github/workflows/fact-check.yml","line":1,"body":"thread A: the App resolves it"},{"path":".github/workflows/fact-check.yml","line":2,"body":"thread B: a person resolves it"}]}'
+          try "5 open 2 review threads" gh api -X POST repos/$R/pulls/$PR/reviews --input - --jq .id <<<"$body"
+          tid=$(gh api graphql -f query="{repository(owner:\"${R%/*}\",name:\"${R#*/}\"){pullRequest(number:$PR){reviewThreads(first:10){nodes{id comments(first:1){nodes{body}}}}}}}" --jq '.data.repository.pullRequest.reviewThreads.nodes[]|select(.comments.nodes[0].body|startswith("thread A"))|.id')
+          try "5 resolve thread A with contents read" gh api graphql -f query="mutation{resolveReviewThread(input:{threadId:\"$tid\"}){thread{isResolved}}}" --jq .data.resolveReviewThread.thread.isResolved
+          if [ -n "$WRITE_TOKEN" ]; then GH_TOKEN=$WRITE_TOKEN try "5 resolve thread A with contents write" gh api graphql -f query="mutation{resolveReviewThread(input:{threadId:\"$tid\"}){thread{isResolved}}}" --jq .data.resolveReviewThread.thread.isResolved; fi
+          rid=$(gh api -X POST repos/$R/pulls/$PR/reviews -f event=APPROVE -f commit_id=$HEAD -f body="fact check: approving review" --jq .id 2>&1) && echo "PASS 3 APPROVE review: id $rid state $(gh api repos/$R/pulls/$PR/reviews/$rid --jq .state)" || echo "FAIL 3 APPROVE review: $rid"
+          try "3 dismiss own review" gh api -X PUT repos/$R/pulls/$PR/reviews/$rid/dismissals -f message="fact check: dismissed by the App" -f event=DISMISS --jq .state
