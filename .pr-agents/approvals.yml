@@ -5,8 +5,10 @@ rules:
     if: "ANY pr/authors != bot:dependabot"
     verdict: { bot: comments, seats: 1 }
     override:
+      - { if: "repo/docs_only = yes", verdict: { bot: comments, seats: 0 } }
       - { if: "reviewer/code_review = fail", verdict: { bot: blocks } }
     reuse: "reviewer/diff <= same_intent"
+    advisory: ["repo/tiny_budget"]
   - purpose: "A person checks the code that the Steward wrote."
     paths: ["**"]
     if: "ANY pr/authors = bot:steward"
