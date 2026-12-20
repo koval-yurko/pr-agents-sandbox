@@ -11,10 +11,6 @@ rules:
     paths: ["**"]
     if: "ANY pr/authors = bot:steward"
     verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/opened_by"] }] }
-  - purpose: "Dependabot updates of the lockfile merge alone."
-    paths: ["package.json", "package-lock.json"]
-    if: "ALL pr/authors = bot:dependabot"
-    verdict: { bot: comments, seats: 0 }
   - purpose: "Inherit test: web/inherit needs a person who did not write it."
     paths: ["web/inherit/**"]
     nested: inherit
