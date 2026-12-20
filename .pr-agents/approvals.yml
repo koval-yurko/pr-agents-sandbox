@@ -1,7 +1,7 @@
 version: 1
 rules:
   - purpose: "A person reviews each change that is not only from Dependabot."
-    paths: ["**"]
+    paths: ["**", "!docs/**"]
     if: "ANY pr/authors != bot:dependabot"
     verdict: { bot: comments, seats: 1 }
     override:
@@ -14,8 +14,11 @@ rules:
   - purpose: "Dependabot updates of the lockfile merge alone."
     paths: ["package.json", "package-lock.json"]
     if: "ALL pr/authors = bot:dependabot"
-    verdict: { bot: comments, seats: 0 }
+    verdict: { bot: comments, seats: 1 }
   - purpose: "Inherit test: web/inherit needs a person who did not write it."
     paths: ["web/inherit/**"]
     nested: inherit
     verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
+  - purpose: "Phase 4 test: a docs change gets the approving review."
+    paths: ["docs/**"]
+    verdict: { bot: approves, seats: 0 }
