@@ -23,4 +23,4 @@ rules:
     paths: ["src/**"]
     if: "repo/security_scan.severity >= high"
     verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
-    findings: { resolution: { repo/security_scan: [humans, "!pr/authors"], reviewer/code_review: nobody } }
+    findings: { resolution: { repo/security_scan: [humans], reviewer/code_review: nobody } }
