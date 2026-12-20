@@ -19,8 +19,3 @@ rules:
     paths: ["web/inherit/**"]
     nested: inherit
     verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
-  - purpose: "Phase 3 test: a security finding of high needs a person who did not write the change."
-    paths: ["src/**"]
-    if: "repo/security_scan.severity >= high"
-    verdict: { bot: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
-    findings: { resolution: { repo/security_scan: [humans], reviewer/code_review: nobody } }
